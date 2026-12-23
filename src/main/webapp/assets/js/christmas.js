@@ -549,15 +549,82 @@
         const welcomeOpenBtn = document.getElementById('welcome-open-btn');
         if (!musicBtn) return;
 
+        const CHRISTMAS_2026_END = new Date('2026-12-26T00:00:00+07:00').getTime();
+        const TARGET_VOLUME = 0.6;
+        const FADE_MS = 700;
+
+        const defaultSrc = audio ? (audio.dataset.defaultSrc || '') : '';
+        const midnightSrc = audio ? (audio.dataset.midnightSrc || '') : '';
+
         const statusLabel = musicBtn.querySelector('.lx-music-label');
         const synthBox = createWebAudioMusicBox();
         let mediaBroken = false;
         let userMutedManually = false;
         let firstGestureBound = false;
+        let currentTrack = 'default';
+        let fadeRafId = null;
+        let switchGeneration = 0;
+        let isSwitchingTrack = false;
+
+        function cancelVolumeFade() {
+            if (fadeRafId !== null) {
+                window.cancelAnimationFrame(fadeRafId);
+                fadeRafId = null;
+            }
+        }
+
+        function setAudioVolumeSafe(val) {
+            if (!audio) return;
+            try {
+                audio.volume = Math.max(0, Math.min(1, val));
+            } catch (e) {
+                // Read-only volume on iOS Safari — safe no-op
+            }
+        }
+
+        function fadeAudioVolume(fromVal, toVal, durationMs, onDone) {
+            cancelVolumeFade();
+            if (!audio || durationMs <= 0) {
+                setAudioVolumeSafe(toVal);
+                if (typeof onDone === 'function') onDone();
+                return;
+            }
+            const startTime = performance.now();
+            setAudioVolumeSafe(fromVal);
+
+            function step(now) {
+                const progress = Math.min(1, (now - startTime) / durationMs);
+                const eased = progress * (2 - progress);
+                setAudioVolumeSafe(fromVal + (toVal - fromVal) * eased);
+                if (progress < 1) {
+                    fadeRafId = window.requestAnimationFrame(step);
+                } else {
+                    fadeRafId = null;
+                    setAudioVolumeSafe(toVal);
+                    if (typeof onDone === 'function') onDone();
+                }
+            }
+
+            fadeRafId = window.requestAnimationFrame(step);
+        }
+
+        function setAudioSource(url, trackName) {
+            if (!audio || !url) return false;
+            currentTrack = trackName;
+            mediaBroken = false;
+            const srcEl = audio.querySelector('source');
+            if (srcEl) {
+                srcEl.setAttribute('src', url);
+            }
+            audio.src = url;
+            audio.loop = true;
+            audio.load();
+            return true;
+        }
 
         if (audio) {
             audio.loop = true;
-            audio.volume = 0.6;
+            setAudioVolumeSafe(TARGET_VOLUME);
         }
 
         function isCurrentlyPlaying() {
@@ -580,7 +647,7 @@
         }
 
         // Must be called synchronously inside a user gesture for iOS Safari / Zalo / Messenger
-        function playMusicSync(allowFallback) {
+        function playMusicSync(allowFallback, fadeInFromZero) {
             if (userMutedManually) return;
             if (isCurrentlyPlaying()) {
                 syncState(true);
@@ -590,20 +657,31 @@
             if (audio && !mediaBroken) {
                 synthBox.stop();
                 audio.loop = true;
-                audio.volume = 0.6;
+                if (fadeInFromZero) {
+                    setAudioVolumeSafe(0);
+                } else {
+                    cancelVolumeFade();
+                    setAudioVolumeSafe(TARGET_VOLUME);
+                }
+
                 const promise = audio.play();
                 if (promise && typeof promise.then === 'function') {
                     promise.then(function () {
                         if (userMutedManually) {
+                            cancelVolumeFade();
                             audio.pause();
                             syncState(false);
                         } else {
                             syncState(true);
                             detachFirstGestureUnlock();
+                            if (fadeInFromZero) {
+                                fadeAudioVolume(0, TARGET_VOLUME, FADE_MS);
+                            }
                         }
                     }).catch(function (err) {
+                        setAudioVolumeSafe(TARGET_VOLUME);
                         if (err && err.name === 'NotAllowedError') {
-                            // Autoplay blocked before gesture — keep jingle.mp3 intact for next tap
+                            // Autoplay blocked before gesture — keep current audio src ready for first tap
                             syncState(false);
                             return;
                         }
@@ -618,6 +696,9 @@
                 } else {
                     syncState(true);
                     detachFirstGestureUnlock();
+                    if (fadeInFromZero) {
+                        fadeAudioVolume(0, TARGET_VOLUME, FADE_MS);
+                    }
                 }
             } else if (allowFallback) {
                 startFallbackSynth();
@@ -635,7 +716,7 @@
             }
             detachFirstGestureUnlock();
             if (!isCurrentlyPlaying()) {
-                playMusicSync(true);
+                playMusicSync(true, false);
             }
         }
 
@@ -653,6 +734,104 @@
             document.removeEventListener('click', handleFirstGestureUnlock);
         }
 
+        // Smooth single-<audio> transition to jingle1.mp3 at 00:00 (or after 5s preview countdown)
+        function switchToMidnightTrack(opts) {
+            if (!audio || !midnightSrc) return;
+            const reason = (opts && opts.reason) || 'midnight';
+            const myGen = ++switchGeneration;
+
+            // Already switched to midnight track (e.g. opened page on Dec 25)
+            if (currentTrack === 'midnight') {
+                if (!userMutedManually && reason === 'preview' && !isCurrentlyPlaying()) {
+                    attachFirstGestureUnlock();
+                    playMusicSync(false, true);
+                }
+                return;
+            }
+
+            // User manually muted earlier -> silently switch source only, NEVER force play
+            if (userMutedManually) {
+                cancelVolumeFade();
+                setAudioSource(midnightSrc, 'midnight');
+                setAudioVolumeSafe(TARGET_VOLUME);
+                syncState(false);
+                return;
+            }
+
+            const wasAudioPlaying = !audio.paused && !audio.ended;
+            const wasSynthPlaying = synthBox.isPlaying();
+
+            // Case 1: jingle.mp3 is actively playing -> 0.7s fade-out -> swap src -> load -> play -> 0.7s fade-in
+            if (wasAudioPlaying) {
+                isSwitchingTrack = true;
+                const startVol = typeof audio.volume === 'number' ? audio.volume : TARGET_VOLUME;
+                fadeAudioVolume(startVol, 0, FADE_MS, function () {
+                    if (myGen !== switchGeneration) {
+                        isSwitchingTrack = false;
+                        return;
+                    }
+                    if (userMutedManually) {
+                        isSwitchingTrack = false;
+                        setAudioSource(midnightSrc, 'midnight');
+                        setAudioVolumeSafe(TARGET_VOLUME);
+                        syncState(false);
+                        return;
+                    }
+
+                    audio.pause();
+                    setAudioSource(midnightSrc, 'midnight');
+                    setAudioVolumeSafe(0);
+
+                    const p = audio.play();
+                    if (p && typeof p.then === 'function') {
+                        p.then(function () {
+                            isSwitchingTrack = false;
+                            if (myGen !== switchGeneration || userMutedManually) {
+                                audio.pause();
+                                syncState(false);
+                                return;
+                            }
+                            syncState(true);
+                            detachFirstGestureUnlock();
+                            fadeAudioVolume(0, TARGET_VOLUME, FADE_MS);
+                        }).catch(function (err) {
+                            isSwitchingTrack = false;
+                            setAudioVolumeSafe(TARGET_VOLUME);
+                            if (err && err.name === 'NotAllowedError') {
+                                syncState(false);
+                                attachFirstGestureUnlock();
+                            } else {
+                                mediaBroken = true;
+                                syncState(false);
+                            }
+                        });
+                    } else {
+                        isSwitchingTrack = false;
+                        syncState(true);
+                        fadeAudioVolume(0, TARGET_VOLUME, FADE_MS);
+                    }
+                });
+                return;
+            }
+
+            // Case 2: Web Audio fallback was playing -> stop synth cleanly, swap & fade in jingle1.mp3
+            if (wasSynthPlaying) {
+                synthBox.stop();
+                setAudioSource(midnightSrc, 'midnight');
+                playMusicSync(true, true);
+                return;
+            }
+
+            // Case 3: Not currently playing & not manually muted
+            setAudioSource(midnightSrc, 'midnight');
+            setAudioVolumeSafe(TARGET_VOLUME);
+            if (reason === 'preview') {
+                // In ?preview=noel: try playing jingle1.mp3 immediately; if blocked, start on first tap
+                attachFirstGestureUnlock();
+                playMusicSync(false, true);
+            }
+        }
+
         if (audio) {
             audio.addEventListener('error', function () { mediaBroken = true; });
             const srcEl = audio.querySelector('source');
@@ -664,31 +843,42 @@
                 syncState(true);
             });
             audio.addEventListener('pause', function () {
-                if (!synthBox.isPlaying()) syncState(false);
+                if (!isSwitchingTrack && !synthBox.isPlaying()) syncState(false);
             });
             audio.addEventListener('ended', function () {
-                if (!synthBox.isPlaying()) syncState(false);
+                if (!isSwitchingTrack && !synthBox.isPlaying()) syncState(false);
             });
         }
 
-        // Manual navbar music button toggle
+        // Manual navbar music button toggle (controls whichever track is active on #bg-music)
         musicBtn.addEventListener('click', function (e) {
             e.stopPropagation();
             detachFirstGestureUnlock();
+            cancelVolumeFade();
+            isSwitchingTrack = false;
+            switchGeneration++;
 
             if (isCurrentlyPlaying()) {
                 userMutedManually = true;
                 if (audio && !audio.paused) audio.pause();
                 synthBox.stop();
+                setAudioVolumeSafe(TARGET_VOLUME);
                 syncState(false);
                 return;
             }
 
             userMutedManually = false;
-            playMusicSync(true);
+            playMusicSync(true, false);
         });
 
-        // Welcome Overlay + ?preview=noel handling
+        // Expose unified single-<audio> controller for midnight-show.js
+        window.NoelMusic = {
+            switchToMidnightTrack: switchToMidnightTrack,
+            isUserMuted: function () { return userMutedManually; },
+            getCurrentTrack: function () { return currentTrack; }
+        };
+
+        // Detect preview mode & Dec 25 holiday window
         let isPreviewNoel = false;
         try {
             isPreviewNoel = new URLSearchParams(window.location.search).get('preview') === 'noel';
@@ -696,13 +886,24 @@
             isPreviewNoel = false;
         }
 
+        const nowMs = Date.now();
+        const isChristmasDay = nowMs >= CHRISTMAS_2026_TARGET && nowMs < CHRISTMAS_2026_END;
+
+        // If user opens page during Dec 25 (non-preview), preload jingle1.mp3 from the start
+        if (!isPreviewNoel && isChristmasDay && midnightSrc) {
+            setAudioSource(midnightSrc, 'midnight');
+            setAudioVolumeSafe(TARGET_VOLUME);
+        } else if (defaultSrc) {
+            currentTrack = 'default';
+        }
+
         if (isPreviewNoel) {
             if (welcomeOverlay && welcomeOverlay.parentNode) {
                 welcomeOverlay.parentNode.removeChild(welcomeOverlay);
             }
-            // Try playing immediately; if blocked by Safari/Zalo/Chrome, unlock on very first tap
+            // Start default jingle.mp3 during 5s countdown if allowed; midnight-show switches to jingle1.mp3 at 0
             attachFirstGestureUnlock();
-            playMusicSync(false);
+            playMusicSync(false, false);
         } else if (welcomeOverlay && welcomeOpenBtn) {
             let dismissed = false;
             function openWithMusic(e) {
@@ -712,7 +913,7 @@
 
                 userMutedManually = false;
                 // Call audio.play() SYNCHRONOUSLY inside click handler (no setTimeout!)
-                playMusicSync(true);
+                playMusicSync(true, false);
 
                 welcomeOverlay.classList.add('is-closing');
                 window.setTimeout(function () {

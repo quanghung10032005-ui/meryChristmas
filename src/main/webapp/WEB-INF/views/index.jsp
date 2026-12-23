@@ -242,8 +242,13 @@
             <!-- Fullscreen 3-Depth Z-Axis Snowfall + Interactive Light Rings Canvas -->
             <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
-            <!-- Background Audio (Primary jingle.mp3 + Web Audio API Music Box Fallback in christmas.js) -->
-            <audio id="bg-music" loop preload="auto" playsinline>
+            <!-- Background Audio (Single <audio> element supporting default jingle.mp3 & midnight jingle1.mp3) -->
+            <audio id="bg-music"
+                   loop
+                   preload="auto"
+                   playsinline
+                   data-default-src="${pageContext.request.contextPath}/assets/audio/jingle.mp3"
+                   data-midnight-src="${pageContext.request.contextPath}/assets/audio/jingle1.mp3">
                 <source src="${pageContext.request.contextPath}/assets/audio/jingle.mp3" type="audio/mpeg">
             </audio>
 
@@ -1076,8 +1081,8 @@
             </div>
 
             <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-            <script src="${pageContext.request.contextPath}/assets/js/christmas.js"></script>
-            <script src="${pageContext.request.contextPath}/assets/js/midnight-show.js?v=3" defer></script>
+            <script src="${pageContext.request.contextPath}/assets/js/christmas.js?v=4"></script>
+            <script src="${pageContext.request.contextPath}/assets/js/midnight-show.js?v=4" defer></script>
         </body>
 
         </html>

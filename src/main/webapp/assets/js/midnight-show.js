@@ -1132,6 +1132,13 @@ const SANTA_WISHES = [
             showRunning = true;
             spawningActive = true;
 
+            // Automatically switch single <audio id="bg-music"> to midnight track jingle1.mp3
+            if (window.NoelMusic && typeof window.NoelMusic.switchToMidnightTrack === 'function') {
+                window.NoelMusic.switchToMidnightTrack({
+                    reason: (options && options.preview) ? 'preview' : 'midnight'
+                });
+            }
+
             countdownWrap.classList.remove('is-visible');
             auroraEl.classList.add('is-visible');
             banner.classList.add('is-visible');
