@@ -565,6 +565,42 @@
         let fadeRafId = null;
         let switchGeneration = 0;
         let isSwitchingTrack = false;
+        let previewSoundPill = null;
+
+        // Detect preview mode early so helpers can reference it
+        let isPreviewNoel = false;
+        try {
+            isPreviewNoel = new URLSearchParams(window.location.search).get('preview') === 'noel';
+        } catch (err) {
+            isPreviewNoel = false;
+        }
+
+        function showPreviewSoundPill() {
+            if (!isPreviewNoel || userMutedManually || isCurrentlyPlaying() || previewSoundPill) return;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.id = 'preview-audio-pill';
+            btn.className = 'lx-preview-sound-pill';
+            btn.setAttribute('aria-label', 'Chạm bất kỳ đâu để bật nhạc Giáng sinh');
+            btn.textContent = '🔊 Chạm bất kỳ đâu để bật nhạc Giáng sinh';
+            btn.addEventListener('click', function (ev) {
+                ev.stopPropagation();
+                userMutedManually = false;
+                playMusicSync(true, false);
+            });
+            document.body.appendChild(btn);
+            previewSoundPill = btn;
+        }
+
+        function hidePreviewSoundPill() {
+            if (!previewSoundPill) return;
+            const el = previewSoundPill;
+            previewSoundPill = null;
+            el.classList.add('is-hiding');
+            window.setTimeout(function () {
+                if (el.parentNode) el.parentNode.removeChild(el);
+            }, 260);
+        }
 
         function cancelVolumeFade() {
             if (fadeRafId !== null) {
@@ -674,15 +710,24 @@
                         } else {
                             syncState(true);
                             detachFirstGestureUnlock();
+                            hidePreviewSoundPill();
                             if (fadeInFromZero) {
                                 fadeAudioVolume(0, TARGET_VOLUME, FADE_MS);
                             }
                         }
                     }).catch(function (err) {
                         setAudioVolumeSafe(TARGET_VOLUME);
+                        if (err && err.name === 'AbortError') {
+                            // Interrupted by a track switch or newer load() — not a broken file
+                            return;
+                        }
                         if (err && err.name === 'NotAllowedError') {
-                            // Autoplay blocked before gesture — keep current audio src ready for first tap
+                            // Autoplay blocked before gesture — keep current audio src & listeners armed
                             syncState(false);
+                            if (isPreviewNoel && !userMutedManually) {
+                                attachFirstGestureUnlock();
+                                showPreviewSoundPill();
+                            }
                             return;
                         }
                         // Real file/decode error — fall back cleanly without double playback
@@ -696,6 +741,7 @@
                 } else {
                     syncState(true);
                     detachFirstGestureUnlock();
+                    hidePreviewSoundPill();
                     if (fadeInFromZero) {
                         fadeAudioVolume(0, TARGET_VOLUME, FADE_MS);
                     }
@@ -703,35 +749,43 @@
             } else if (allowFallback) {
                 startFallbackSynth();
                 detachFirstGestureUnlock();
+                hidePreviewSoundPill();
             }
         }
 
         function handleFirstGestureUnlock(e) {
             if (userMutedManually) {
                 detachFirstGestureUnlock();
+                hidePreviewSoundPill();
                 return;
             }
-            if (e.target && typeof e.target.closest === 'function' && e.target.closest('#music-toggle-btn')) {
+            if (e.target && typeof e.target.closest === 'function' &&
+                e.target.closest('#music-toggle-btn, #preview-audio-pill')) {
                 return;
             }
-            detachFirstGestureUnlock();
-            if (!isCurrentlyPlaying()) {
-                playMusicSync(true, false);
+            if (isCurrentlyPlaying()) {
+                detachFirstGestureUnlock();
+                hidePreviewSoundPill();
+                return;
             }
+            // Do NOT detach before play() succeeds — guarantees Safari/iOS click/touchend unlocks audio
+            playMusicSync(true, false);
         }
 
         function attachFirstGestureUnlock() {
             if (firstGestureBound || userMutedManually) return;
             firstGestureBound = true;
-            document.addEventListener('pointerdown', handleFirstGestureUnlock);
-            document.addEventListener('click', handleFirstGestureUnlock);
+            document.addEventListener('click', handleFirstGestureUnlock, true);
+            document.addEventListener('touchend', handleFirstGestureUnlock, true);
+            document.addEventListener('keydown', handleFirstGestureUnlock, true);
         }
 
         function detachFirstGestureUnlock() {
             if (!firstGestureBound) return;
             firstGestureBound = false;
-            document.removeEventListener('pointerdown', handleFirstGestureUnlock);
-            document.removeEventListener('click', handleFirstGestureUnlock);
+            document.removeEventListener('click', handleFirstGestureUnlock, true);
+            document.removeEventListener('touchend', handleFirstGestureUnlock, true);
+            document.removeEventListener('keydown', handleFirstGestureUnlock, true);
         }
 
         // Smooth single-<audio> transition to jingle1.mp3 at 00:00 (or after 5s preview countdown)
@@ -797,9 +851,15 @@
                         }).catch(function (err) {
                             isSwitchingTrack = false;
                             setAudioVolumeSafe(TARGET_VOLUME);
+                            if (err && err.name === 'AbortError') {
+                                return;
+                            }
                             if (err && err.name === 'NotAllowedError') {
                                 syncState(false);
                                 attachFirstGestureUnlock();
+                                if (isPreviewNoel && !userMutedManually) {
+                                    showPreviewSoundPill();
+                                }
                             } else {
                                 mediaBroken = true;
                                 syncState(false);
@@ -840,6 +900,8 @@
             }
             audio.addEventListener('play', function () {
                 synthBox.stop();
+                detachFirstGestureUnlock();
+                hidePreviewSoundPill();
                 syncState(true);
             });
             audio.addEventListener('pause', function () {
@@ -854,6 +916,7 @@
         musicBtn.addEventListener('click', function (e) {
             e.stopPropagation();
             detachFirstGestureUnlock();
+            hidePreviewSoundPill();
             cancelVolumeFade();
             isSwitchingTrack = false;
             switchGeneration++;
@@ -877,14 +940,6 @@
             isUserMuted: function () { return userMutedManually; },
             getCurrentTrack: function () { return currentTrack; }
         };
-
-        // Detect preview mode & Dec 25 holiday window
-        let isPreviewNoel = false;
-        try {
-            isPreviewNoel = new URLSearchParams(window.location.search).get('preview') === 'noel';
-        } catch (err) {
-            isPreviewNoel = false;
-        }
 
         const nowMs = Date.now();
         const isChristmasDay = nowMs >= CHRISTMAS_2026_TARGET && nowMs < CHRISTMAS_2026_END;

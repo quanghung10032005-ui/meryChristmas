@@ -27,7 +27,7 @@
                 rel="stylesheet">
 
             <!-- Digital Winter 3D Design System -->
-            <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/christmas.css">
+            <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/christmas.css?v=5">
             <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/midnight-show.css?v=3">
         </head>
 
@@ -1081,7 +1081,7 @@
             </div>
 
             <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-            <script src="${pageContext.request.contextPath}/assets/js/christmas.js?v=4"></script>
+            <script src="${pageContext.request.contextPath}/assets/js/christmas.js?v=5"></script>
             <script src="${pageContext.request.contextPath}/assets/js/midnight-show.js?v=4" defer></script>
         </body>
 

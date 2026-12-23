@@ -3637,6 +3637,49 @@ body.theme-stage-3d .lx-textarea:focus {
     gap: 6px;
 }
 
+/* Subtle Non-Blocking Sound Unlock Pill for ?preview=noel when Autoplay is Blocked */
+.lx-preview-sound-pill {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1048;
+    padding: 10px 20px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(253, 224, 71, 0.78);
+    background: linear-gradient(135deg, rgba(153, 27, 27, 0.92), rgba(24, 10, 22, 0.92));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: #FEF08A;
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 24px rgba(251, 191, 36, 0.35);
+    animation: lxPreviewPillPulse 1.9s ease-in-out infinite;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.lx-preview-sound-pill:hover,
+.lx-preview-sound-pill:focus-visible {
+    border-color: #FFFBEB;
+    color: #FFFFFF;
+    outline: none;
+}
+
+.lx-preview-sound-pill.is-hiding {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.95);
+    pointer-events: none;
+}
+
+@keyframes lxPreviewPillPulse {
+    0%, 100% { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 18px rgba(251, 191, 36, 0.28); }
+    50% { box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6), 0 0 32px rgba(251, 191, 36, 0.58); }
+}
+
 
 
 
