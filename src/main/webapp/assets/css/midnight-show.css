@@ -376,3 +376,254 @@
     transform: translateY(-1px);
     outline: none;
 }
+
+/* ==========================================================================
+   Pre-Midnight Locked Mystery Gift Pill & 3-Tier Curiosity Popover
+   Placed cleanly at bottom-right corner (z-index: 1035, below Modals 1055)
+   ========================================================================== */
+@media (max-width: 1023px) {
+    body.ms-teaser-active .lx-scene-tilt {
+        padding-bottom: 88px;
+    }
+}
+
+.ms-teaser-wrap {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1035;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    pointer-events: none;
+    font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    opacity: 1;
+    transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+.ms-teaser-wrap.ms-teaser-hiding {
+    opacity: 0;
+    transform: translateY(14px) scale(0.95);
+    pointer-events: none;
+}
+
+/* Locked Gift Pill Button */
+.ms-teaser-pill {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px 10px 13px;
+    border-radius: 999px;
+    border: 1.25px solid rgba(251, 191, 36, 0.58);
+    background: linear-gradient(145deg, rgba(36, 10, 20, 0.84) 0%, rgba(12, 9, 22, 0.88) 100%);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5),
+                0 0 22px rgba(251, 191, 36, 0.22),
+                inset 0 1px 0 rgba(254, 243, 199, 0.28);
+    color: #FFFBEB;
+    cursor: pointer;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.22s ease,
+                box-shadow 0.22s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.ms-teaser-pill:hover,
+.ms-teaser-pill:focus-visible {
+    transform: translateY(-2px);
+    border-color: rgba(253, 224, 71, 0.9);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.58),
+                0 0 28px rgba(251, 191, 36, 0.38),
+                inset 0 1px 0 rgba(254, 243, 199, 0.42);
+    outline: none;
+}
+
+.ms-teaser-pill.is-shaking {
+    animation: msLockShake 0.52s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.ms-teaser-icon {
+    display: inline-flex;
+    align-items: center;
+    font-size: 1.12rem;
+    line-height: 1;
+    letter-spacing: -0.06em;
+    animation: msIdleRock 3.2s ease-in-out infinite;
+    transform-origin: center bottom;
+}
+
+.ms-teaser-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    line-height: 1.18;
+}
+
+.ms-teaser-label {
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(253, 224, 164, 0.8);
+}
+
+.ms-teaser-time {
+    font-family: 'Orbitron', 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #FEF08A;
+    text-shadow: 0 0 10px rgba(251, 191, 36, 0.52);
+    margin-top: 2px;
+}
+
+@keyframes msIdleRock {
+    0%, 72%, 100% { transform: rotate(0deg); }
+    78% { transform: rotate(-9deg); }
+    84% { transform: rotate(9deg); }
+    90% { transform: rotate(-5deg); }
+    95% { transform: rotate(4deg); }
+}
+
+@keyframes msLockShake {
+    0%, 100% { transform: translateX(0) rotate(0deg); }
+    14% { transform: translateX(-6px) rotate(-4deg); }
+    28% { transform: translateX(6px) rotate(4deg); }
+    42% { transform: translateX(-5px) rotate(-3deg); }
+    58% { transform: translateX(5px) rotate(3deg); }
+    74% { transform: translateX(-3px) rotate(-1.5deg); }
+    88% { transform: translateX(2px) rotate(1deg); }
+}
+
+/* Curiosity Hint Popover */
+.ms-teaser-popover {
+    pointer-events: none;
+    width: min(calc(100vw - 24px), 340px);
+    padding: 16px 18px 15px;
+    border-radius: 18px;
+    background: linear-gradient(155deg, rgba(38, 10, 20, 0.94) 0%, rgba(12, 9, 24, 0.95) 100%);
+    border: 1px solid rgba(251, 191, 36, 0.52);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.62),
+                0 0 26px rgba(251, 191, 36, 0.18),
+                inset 0 1px 0 rgba(254, 243, 199, 0.24);
+    color: #FFFBEB;
+    text-align: left;
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+    transform-origin: bottom right;
+    visibility: hidden;
+    transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.24s ease;
+}
+
+.ms-teaser-popover.is-open {
+    pointer-events: auto;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    visibility: visible;
+}
+
+.ms-teaser-popover-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.ms-teaser-step-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(251, 191, 36, 0.16);
+    border: 1px solid rgba(251, 191, 36, 0.4);
+    color: #FEF08A;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.ms-teaser-close {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid rgba(254, 243, 199, 0.24);
+    background: rgba(255, 255, 255, 0.06);
+    color: #FEF3C7;
+    font-size: 1rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ms-teaser-close:hover,
+.ms-teaser-close:focus-visible {
+    background: rgba(220, 38, 38, 0.5);
+    color: #FFFFFF;
+    outline: none;
+}
+
+.ms-teaser-hint {
+    margin: 0 0 14px;
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: rgba(255, 251, 235, 0.94);
+}
+
+.ms-teaser-remind-btn {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(254, 240, 138, 0.62);
+    background: linear-gradient(135deg, #FDE047 0%, #E5A938 100%);
+    color: #1F1205;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(245, 197, 99, 0.26);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.ms-teaser-remind-btn:hover,
+.ms-teaser-remind-btn:focus-visible {
+    transform: translateY(-1px);
+    filter: brightness(1.05);
+    box-shadow: 0 10px 24px rgba(245, 197, 99, 0.38);
+    outline: none;
+}
+
+@media (max-width: 575px) {
+    .ms-teaser-wrap {
+        right: 12px;
+        bottom: 14px;
+    }
+
+    .ms-teaser-pill {
+        padding: 8px 13px 8px 11px;
+        gap: 8px;
+    }
+
+    .ms-teaser-time {
+        font-size: 0.78rem;
+    }
+
+    .ms-teaser-label {
+        font-size: 0.6rem;
+    }
+}
+

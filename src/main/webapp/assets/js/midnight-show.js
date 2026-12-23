@@ -38,7 +38,21 @@ const SANTA_WISHES = [
     const FIREWORK_TYPES = ['circle', 'heart', 'star', 'willow'];
     const FIREWORK_COLORS = ['#FDE047', '#FB7185', '#38BDF8', '#4ADE80', '#C084FC', '#F97316', '#FFFBEB'];
 
+    const TEASER_HINTS = [
+        '🔒 Bí mật chưa tới giờ mở! Quay lại đúng 00:00 ngày 25/12 nhé...',
+        '👀 Đừng lắc nữa, sắp lộ rồi! Bật mí nhỏ: Nhớ ngước nhìn lên bầu trời lúc giao thừa Giáng sinh.',
+        '🤫 Gợi ý cuối thôi nhé: Sẽ có thứ gì đó bay ngang qua và thả quà từ trên trời xuống — chỉ diễn ra đúng 2 phút thôi!'
+    ];
+
+    const REMINDER_EVENT = {
+        startUtc: '20261224T165500Z',
+        endUtc: '20261224T170500Z',
+        title: '🎁 Mở bí mật Giáng sinh 00:00',
+        note: 'Nhớ mở đúng 00:00 ngày 25/12 để xem điều bất ngờ nhé!'
+    };
+
     let preShowTimer = null;
+    let activeTeaser = null;
 
     function isPreviewMode() {
         try {
@@ -64,6 +78,289 @@ const SANTA_WISHES = [
         }
     }
 
+    function isAppleMobileDevice() {
+        const ua = navigator.userAgent || '';
+        const isClassicIOS = /iPhone|iPad|iPod/i.test(ua);
+        const isModernIPadOS = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+        return isClassicIOS || isModernIPadOS;
+    }
+
+    function escapeIcsText(str) {
+        return String(str || '')
+            .replace(/\\/g, '\\\\')
+            .replace(/;/g, '\\;')
+            .replace(/,/g, '\\,')
+            .replace(/\r?\n/g, '\\n');
+    }
+
+    function triggerCalendarReminder() {
+        const pageUrl = window.location.origin + window.location.pathname;
+        const detailsText = REMINDER_EVENT.note + '\n' + pageUrl;
+
+        if (isAppleMobileDevice()) {
+            const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+            const icsLines = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//Noel26//Mystery Christmas Reminder//VI',
+                'CALSCALE:GREGORIAN',
+                'METHOD:PUBLISH',
+                'BEGIN:VEVENT',
+                'UID:noel2026-mystery-0000@christmas-greeting-web',
+                'DTSTAMP:' + stamp,
+                'DTSTART:' + REMINDER_EVENT.startUtc,
+                'DTEND:' + REMINDER_EVENT.endUtc,
+                'SUMMARY:' + escapeIcsText(REMINDER_EVENT.title),
+                'DESCRIPTION:' + escapeIcsText(detailsText),
+                'LOCATION:' + escapeIcsText(pageUrl),
+                'URL:' + pageUrl,
+                'BEGIN:VALARM',
+                'ACTION:DISPLAY',
+                'TRIGGER:PT0M',
+                'DESCRIPTION:' + escapeIcsText(REMINDER_EVENT.title),
+                'END:VALARM',
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ];
+            const blob = new Blob([icsLines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+            const blobUrl = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = blobUrl;
+            link.download = 'mo-bi-mat-giang-sinh-2026.ics';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.setTimeout(function () {
+                URL.revokeObjectURL(blobUrl);
+            }, 5000);
+            return;
+        }
+
+        const gcalParams = new URLSearchParams({
+            action: 'TEMPLATE',
+            text: REMINDER_EVENT.title,
+            dates: REMINDER_EVENT.startUtc + '/' + REMINDER_EVENT.endUtc,
+            details: detailsText,
+            location: pageUrl
+        });
+        window.open(
+            'https://calendar.google.com/calendar/render?' + gcalParams.toString(),
+            '_blank',
+            'noopener,noreferrer'
+        );
+    }
+
+    function createLockedMysteryTeaser() {
+        let destroyed = false;
+        let tapCount = 0;
+        let tickInterval = null;
+        let teaserAudioCtx = null;
+
+        document.body.classList.add('ms-teaser-active');
+
+        const wrap = document.createElement('div');
+        wrap.id = 'ms-teaser-wrap';
+        wrap.className = 'ms-teaser-wrap';
+
+        // Hint Popover
+        const popover = document.createElement('div');
+        popover.className = 'ms-teaser-popover';
+        popover.setAttribute('role', 'dialog');
+        popover.setAttribute('aria-label', 'Gợi ý hộp quà bí mật');
+
+        const popHead = document.createElement('div');
+        popHead.className = 'ms-teaser-popover-head';
+
+        const stepBadge = document.createElement('span');
+        stepBadge.className = 'ms-teaser-step-badge';
+        stepBadge.textContent = '🔒 Bí mật 00:00';
+
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'ms-teaser-close';
+        closeBtn.setAttribute('aria-label', 'Đóng gợi ý');
+        closeBtn.textContent = '×';
+
+        popHead.appendChild(stepBadge);
+        popHead.appendChild(closeBtn);
+
+        const hintText = document.createElement('p');
+        hintText.className = 'ms-teaser-hint';
+
+        const remindBtn = document.createElement('button');
+        remindBtn.type = 'button';
+        remindBtn.className = 'ms-teaser-remind-btn';
+        remindBtn.textContent = '⏰ Nhắc mình lúc 23:55';
+
+        popover.appendChild(popHead);
+        popover.appendChild(hintText);
+        popover.appendChild(remindBtn);
+
+        // Locked Gift Pill Button
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = 'ms-teaser-pill';
+        pill.setAttribute('aria-label', 'Hộp quà bí mật đang bị khóa — chạm để xem gợi ý');
+        pill.setAttribute('aria-expanded', 'false');
+
+        const iconSpan = document.createElement('span');
+        iconSpan.className = 'ms-teaser-icon';
+        iconSpan.setAttribute('aria-hidden', 'true');
+        iconSpan.textContent = '🎁🔒';
+
+        const textCol = document.createElement('span');
+        textCol.className = 'ms-teaser-text';
+
+        const labelSpan = document.createElement('span');
+        labelSpan.className = 'ms-teaser-label';
+        labelSpan.textContent = 'Bí mật mở sau';
+
+        const timeSpan = document.createElement('span');
+        timeSpan.className = 'ms-teaser-time';
+        timeSpan.textContent = '--:--:--';
+
+        textCol.appendChild(labelSpan);
+        textCol.appendChild(timeSpan);
+        pill.appendChild(iconSpan);
+        pill.appendChild(textCol);
+
+        wrap.appendChild(popover);
+        wrap.appendChild(pill);
+        document.body.appendChild(wrap);
+
+        function pad2(n) {
+            return n < 10 ? '0' + n : String(n);
+        }
+
+        function updateCountdownText() {
+            if (destroyed) return;
+            const remainingMs = MIDNIGHT_TIME - Date.now();
+            if (remainingMs <= COUNTDOWN_SECONDS * 1000) {
+                destroyTeaser(true);
+                return;
+            }
+            const totalSec = Math.max(0, Math.floor(remainingMs / 1000));
+            const days = Math.floor(totalSec / 86400);
+            const hours = Math.floor((totalSec % 86400) / 3600);
+            const minutes = Math.floor((totalSec % 3600) / 60);
+            const seconds = totalSec % 60;
+
+            const hms = pad2(hours) + ':' + pad2(minutes) + ':' + pad2(seconds);
+            timeSpan.textContent = days > 0 ? (days + ' ngày ' + hms) : hms;
+        }
+
+        function playLockClickSound() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                if (!teaserAudioCtx) teaserAudioCtx = new AudioCtx();
+                if (teaserAudioCtx.state === 'suspended') {
+                    teaserAudioCtx.resume().catch(function () {});
+                }
+                if (teaserAudioCtx.state !== 'running') return;
+
+                const now = teaserAudioCtx.currentTime;
+                // Crisp metallic lock rattle (two quick high taps)
+                [0, 0.075].forEach(function (offset, idx) {
+                    const osc = teaserAudioCtx.createOscillator();
+                    const gain = teaserAudioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(idx === 0 ? 740 : 980, now + offset);
+                    gain.gain.setValueAtTime(0.0001, now + offset);
+                    gain.gain.exponentialRampToValueAtTime(0.045, now + offset + 0.01);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.11);
+                    osc.connect(gain);
+                    gain.connect(teaserAudioCtx.destination);
+                    osc.start(now + offset);
+                    osc.stop(now + offset + 0.13);
+                });
+            } catch (e) {
+                // Gracefully ignore if browser restricts audio
+            }
+        }
+
+        function closePopover() {
+            popover.classList.remove('is-open');
+            pill.setAttribute('aria-expanded', 'false');
+        }
+
+        function handlePillClick(e) {
+            e.stopPropagation();
+            if (destroyed) return;
+
+            tapCount++;
+            const tierIndex = Math.min(tapCount - 1, TEASER_HINTS.length - 1);
+            stepBadge.textContent = '🔒 Gợi ý ' + (tierIndex + 1) + '/3';
+            hintText.textContent = TEASER_HINTS[tierIndex];
+
+            // Retrigger crisp rattle shake animation
+            pill.classList.remove('is-shaking');
+            void pill.offsetWidth;
+            pill.classList.add('is-shaking');
+
+            playLockClickSound();
+            popover.classList.add('is-open');
+            pill.setAttribute('aria-expanded', 'true');
+        }
+
+        function handleOutsideClick(e) {
+            if (destroyed || !popover.classList.contains('is-open')) return;
+            if (!wrap.contains(e.target)) {
+                closePopover();
+            }
+        }
+
+        function handleEscapeKey(e) {
+            if (e.key === 'Escape' && popover.classList.contains('is-open')) {
+                closePopover();
+            }
+        }
+
+        pill.addEventListener('click', handlePillClick);
+        closeBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            closePopover();
+        });
+        remindBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            triggerCalendarReminder();
+        });
+        document.addEventListener('click', handleOutsideClick);
+        document.addEventListener('keydown', handleEscapeKey);
+
+        updateCountdownText();
+        tickInterval = window.setInterval(updateCountdownText, 1000);
+
+        function destroyTeaser(smooth) {
+            if (destroyed) return;
+            destroyed = true;
+
+            if (tickInterval) {
+                window.clearInterval(tickInterval);
+                tickInterval = null;
+            }
+            document.removeEventListener('click', handleOutsideClick);
+            document.removeEventListener('keydown', handleEscapeKey);
+            document.body.classList.remove('ms-teaser-active');
+
+            if (teaserAudioCtx && typeof teaserAudioCtx.close === 'function') {
+                try { teaserAudioCtx.close(); } catch (e) {}
+                teaserAudioCtx = null;
+            }
+
+            if (smooth) {
+                wrap.classList.add('ms-teaser-hiding');
+                window.setTimeout(function () {
+                    if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+                }, 580);
+            } else if (wrap.parentNode) {
+                wrap.parentNode.removeChild(wrap);
+            }
+        }
+
+        return { destroy: destroyTeaser };
+    }
+
     function boot() {
         const preview = isPreviewMode();
         if (preview) {
@@ -84,13 +381,26 @@ const SANTA_WISHES = [
             return;
         }
 
+        // Before 23:59:55 on 24/12/2026: display Locked Mystery Gift Pill with countdown & 3-tier hints
+        if (now < MIDNIGHT_TIME - COUNTDOWN_SECONDS * 1000) {
+            activeTeaser = createLockedMysteryTeaser();
+        }
+
         // Before 00:00 on 25/12/2026: monitor wall clock safely without 32-bit timeout overflow
         function checkBeforeMidnight() {
             const current = Date.now();
             if (current >= END_TIME) {
+                if (activeTeaser) {
+                    activeTeaser.destroy(true);
+                    activeTeaser = null;
+                }
                 return;
             }
             if (current >= MIDNIGHT_TIME - COUNTDOWN_SECONDS * 1000) {
+                if (activeTeaser) {
+                    activeTeaser.destroy(true);
+                    activeTeaser = null;
+                }
                 markPlayedInSession();
                 startMidnightShow({
                     withCountdown: current < MIDNIGHT_TIME,

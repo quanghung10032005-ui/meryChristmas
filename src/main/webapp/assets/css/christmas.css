@@ -3529,5 +3529,114 @@ body.theme-stage-3d .lx-textarea:focus {
     width: min(92vw, 560px);
 }
 
+/* ==========================================================================
+   Festive Welcome Overlay (Audio Unlock for Desktop, iOS Safari, Zalo/Messenger)
+   ========================================================================== */
+.lx-welcome-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1060;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 18px;
+    background: radial-gradient(circle at 50% 42%, rgba(44, 12, 22, 0.56) 0%, rgba(7, 5, 14, 0.78) 72%);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    opacity: 1;
+    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s ease;
+}
+
+.lx-welcome-overlay.is-closing {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.lx-welcome-card {
+    width: 100%;
+    max-width: 400px;
+    padding: 36px 26px 32px;
+    border-radius: 26px;
+    text-align: center;
+    background: linear-gradient(155deg, rgba(42, 12, 22, 0.82) 0%, rgba(14, 9, 20, 0.86) 100%);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    box-shadow: 0 28px 68px rgba(0, 0, 0, 0.62),
+                0 0 42px rgba(220, 38, 38, 0.2),
+                inset 0 1px 0 rgba(254, 243, 199, 0.28);
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lx-welcome-overlay.is-closing .lx-welcome-card {
+    transform: translateY(-14px) scale(0.96);
+}
+
+.lx-welcome-emblem {
+    width: 78px;
+    height: 78px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 35% 30%, rgba(251, 191, 36, 0.24), rgba(185, 28, 28, 0.24) 68%, rgba(14, 8, 18, 0.4) 100%);
+    border: 1.5px solid rgba(253, 224, 71, 0.52);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42), 0 0 26px rgba(251, 191, 36, 0.26);
+    animation: lxWelcomePulse 2.8s ease-in-out infinite;
+}
+
+@keyframes lxWelcomePulse {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42), 0 0 22px rgba(251, 191, 36, 0.24);
+    }
+    50% {
+        transform: scale(1.05);
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48), 0 0 36px rgba(251, 191, 36, 0.45);
+    }
+}
+
+.lx-welcome-title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.65rem, 5vw, 2.15rem);
+    font-weight: 700;
+    color: #FFFBEB;
+    margin: 8px 0 8px;
+    line-height: 1.2;
+}
+
+.lx-welcome-title em {
+    font-style: italic;
+    font-weight: 600;
+    background: var(--gold-grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.lx-welcome-sub {
+    font-size: 0.88rem;
+    font-weight: 300;
+    color: rgba(254, 243, 199, 0.82);
+    line-height: 1.6;
+    margin: 0 0 24px;
+}
+
+.lx-welcome-btn {
+    width: 100%;
+    padding: 14px 24px;
+    font-size: 0.96rem;
+}
+
+.lx-welcome-note {
+    margin-top: 14px;
+    font-size: 0.74rem;
+    color: rgba(254, 243, 199, 0.56);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+
 
 

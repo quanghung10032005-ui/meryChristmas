@@ -545,11 +545,24 @@
     function initMusicController() {
         const audio = document.getElementById('bg-music');
         const musicBtn = document.getElementById('music-toggle-btn');
+        const welcomeOverlay = document.getElementById('welcome-overlay');
+        const welcomeOpenBtn = document.getElementById('welcome-open-btn');
         if (!musicBtn) return;
 
         const statusLabel = musicBtn.querySelector('.lx-music-label');
         const synthBox = createWebAudioMusicBox();
-        let mp3Failed = false;
+        let mediaBroken = false;
+        let userMutedManually = false;
+        let firstGestureBound = false;
+
+        if (audio) {
+            audio.loop = true;
+            audio.volume = 0.6;
+        }
+
+        function isCurrentlyPlaying() {
+            return Boolean((audio && !audio.paused && !audio.ended) || synthBox.isPlaying());
+        }
 
         function syncState(isPlaying) {
             musicBtn.classList.toggle('is-playing', isPlaying);
@@ -559,11 +572,92 @@
             }
         }
 
+        function startFallbackSynth() {
+            if (userMutedManually) return;
+            if (audio && !audio.paused) audio.pause();
+            const started = synthBox.start();
+            syncState(started);
+        }
+
+        // Must be called synchronously inside a user gesture for iOS Safari / Zalo / Messenger
+        function playMusicSync(allowFallback) {
+            if (userMutedManually) return;
+            if (isCurrentlyPlaying()) {
+                syncState(true);
+                return;
+            }
+
+            if (audio && !mediaBroken) {
+                synthBox.stop();
+                audio.loop = true;
+                audio.volume = 0.6;
+                const promise = audio.play();
+                if (promise && typeof promise.then === 'function') {
+                    promise.then(function () {
+                        if (userMutedManually) {
+                            audio.pause();
+                            syncState(false);
+                        } else {
+                            syncState(true);
+                            detachFirstGestureUnlock();
+                        }
+                    }).catch(function (err) {
+                        if (err && err.name === 'NotAllowedError') {
+                            // Autoplay blocked before gesture — keep jingle.mp3 intact for next tap
+                            syncState(false);
+                            return;
+                        }
+                        // Real file/decode error — fall back cleanly without double playback
+                        mediaBroken = true;
+                        if (allowFallback && !userMutedManually) {
+                            startFallbackSynth();
+                        } else {
+                            syncState(false);
+                        }
+                    });
+                } else {
+                    syncState(true);
+                    detachFirstGestureUnlock();
+                }
+            } else if (allowFallback) {
+                startFallbackSynth();
+                detachFirstGestureUnlock();
+            }
+        }
+
+        function handleFirstGestureUnlock(e) {
+            if (userMutedManually) {
+                detachFirstGestureUnlock();
+                return;
+            }
+            if (e.target && typeof e.target.closest === 'function' && e.target.closest('#music-toggle-btn')) {
+                return;
+            }
+            detachFirstGestureUnlock();
+            if (!isCurrentlyPlaying()) {
+                playMusicSync(true);
+            }
+        }
+
+        function attachFirstGestureUnlock() {
+            if (firstGestureBound || userMutedManually) return;
+            firstGestureBound = true;
+            document.addEventListener('pointerdown', handleFirstGestureUnlock);
+            document.addEventListener('click', handleFirstGestureUnlock);
+        }
+
+        function detachFirstGestureUnlock() {
+            if (!firstGestureBound) return;
+            firstGestureBound = false;
+            document.removeEventListener('pointerdown', handleFirstGestureUnlock);
+            document.removeEventListener('click', handleFirstGestureUnlock);
+        }
+
         if (audio) {
-            audio.addEventListener('error', function () { mp3Failed = true; });
+            audio.addEventListener('error', function () { mediaBroken = true; });
             const srcEl = audio.querySelector('source');
             if (srcEl) {
-                srcEl.addEventListener('error', function () { mp3Failed = true; });
+                srcEl.addEventListener('error', function () { mediaBroken = true; });
             }
             audio.addEventListener('play', function () {
                 synthBox.stop();
@@ -577,32 +671,59 @@
             });
         }
 
-        function startFallbackSynth() {
-            const started = synthBox.start();
-            syncState(started);
-        }
+        // Manual navbar music button toggle
+        musicBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            detachFirstGestureUnlock();
 
-        musicBtn.addEventListener('click', function () {
-            const isCurrentlyPlaying = (audio && !audio.paused) || synthBox.isPlaying();
-            if (isCurrentlyPlaying) {
+            if (isCurrentlyPlaying()) {
+                userMutedManually = true;
                 if (audio && !audio.paused) audio.pause();
                 synthBox.stop();
                 syncState(false);
                 return;
             }
 
-            if (audio && !mp3Failed) {
-                const promise = audio.play();
-                if (promise && typeof promise.catch === 'function') {
-                    promise.catch(function () {
-                        mp3Failed = true;
-                        startFallbackSynth();
-                    });
-                }
-            } else {
-                startFallbackSynth();
-            }
+            userMutedManually = false;
+            playMusicSync(true);
         });
+
+        // Welcome Overlay + ?preview=noel handling
+        let isPreviewNoel = false;
+        try {
+            isPreviewNoel = new URLSearchParams(window.location.search).get('preview') === 'noel';
+        } catch (err) {
+            isPreviewNoel = false;
+        }
+
+        if (isPreviewNoel) {
+            if (welcomeOverlay && welcomeOverlay.parentNode) {
+                welcomeOverlay.parentNode.removeChild(welcomeOverlay);
+            }
+            // Try playing immediately; if blocked by Safari/Zalo/Chrome, unlock on very first tap
+            attachFirstGestureUnlock();
+            playMusicSync(false);
+        } else if (welcomeOverlay && welcomeOpenBtn) {
+            let dismissed = false;
+            function openWithMusic(e) {
+                if (dismissed) return;
+                dismissed = true;
+                if (e) e.stopPropagation();
+
+                userMutedManually = false;
+                // Call audio.play() SYNCHRONOUSLY inside click handler (no setTimeout!)
+                playMusicSync(true);
+
+                welcomeOverlay.classList.add('is-closing');
+                window.setTimeout(function () {
+                    if (welcomeOverlay.parentNode) {
+                        welcomeOverlay.parentNode.removeChild(welcomeOverlay);
+                    }
+                }, 580);
+            }
+
+            welcomeOpenBtn.addEventListener('click', openWithMusic);
+        }
     }
 
     /* ======================================================================
