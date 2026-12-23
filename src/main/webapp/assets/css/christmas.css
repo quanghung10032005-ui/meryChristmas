@@ -3108,6 +3108,417 @@ body.theme-stage-3d {
     left: 145%;
 }
 
+/* ==========================================================================
+   V4 Upgrade: Festive Crimson & Gold 3D Christmas Night (Warm Editorial Stage)
+   ========================================================================== */
+body.theme-stage-3d {
+    background: radial-gradient(circle at 50% 24%, rgba(153, 27, 27, 0.22) 0%, rgba(12, 8, 20, 0) 56%),
+                linear-gradient(180deg, #080510 0%, #160A15 48%, #090814 100%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+}
+
+body.theme-stage-3d .lx-dot-grid {
+    opacity: 0.11;
+    background-image: radial-gradient(rgba(245, 197, 99, 0.65) 1px, transparent 1px);
+}
+
+/* Warm Festive Aurora Ribbons (Velvet Crimson + Champagne Gold + Pine Mist) */
+body.theme-stage-3d .lx-aurora-ribbon-1 {
+    background: linear-gradient(95deg,
+        rgba(153, 27, 27, 0.02) 0%,
+        rgba(220, 38, 38, 0.28) 24%,
+        rgba(245, 197, 99, 0.24) 52%,
+        rgba(180, 83, 9, 0.22) 78%,
+        rgba(153, 27, 27, 0.02) 100%);
+}
+
+body.theme-stage-3d .lx-aurora-ribbon-2 {
+    background: linear-gradient(85deg,
+        rgba(245, 197, 99, 0.02) 0%,
+        rgba(22, 101, 52, 0.2) 24%,
+        rgba(245, 197, 99, 0.24) 54%,
+        rgba(185, 28, 28, 0.26) 80%,
+        rgba(245, 197, 99, 0.02) 100%);
+}
+
+/* Warm Festive Navbar + Santa Hat on Logo 'N' */
+body.theme-stage-3d .lx-nav-panoramic .lx-navbar {
+    background: linear-gradient(145deg, rgba(32, 10, 16, 0.78), rgba(14, 8, 16, 0.66));
+    border: 1px solid rgba(245, 197, 99, 0.34);
+    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.52),
+                0 0 26px rgba(220, 38, 38, 0.14),
+                inset 0 1px 0 rgba(254, 240, 199, 0.24);
+}
+
+.lx-brand-festive {
+    position: relative;
+    padding-left: 4px;
+}
+
+.lx-santa-hat-logo {
+    position: absolute;
+    top: -12px;
+    left: -8px;
+    width: 24px;
+    height: 20px;
+    transform: rotate(-18deg);
+    pointer-events: none;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+}
+
+body.theme-stage-3d .lx-music-btn {
+    border-color: rgba(245, 197, 99, 0.34);
+    background: rgba(153, 27, 27, 0.18);
+}
+
+body.theme-stage-3d .lx-music-btn:hover,
+body.theme-stage-3d .lx-music-btn.is-playing {
+    background: rgba(185, 28, 28, 0.32);
+    border-color: rgba(251, 191, 36, 0.72);
+    box-shadow: 0 0 20px rgba(245, 197, 99, 0.28);
+}
+
+body.theme-stage-3d .lx-soundwave span {
+    background: linear-gradient(180deg, #FDE68A 0%, #F59E0B 52%, #EF4444 100%);
+}
+
+body.theme-stage-3d .lx-music-btn.is-playing .lx-soundwave span {
+    box-shadow: 0 0 7px rgba(251, 191, 36, 0.8);
+}
+
+body.theme-stage-3d .lx-admin-link {
+    border-color: rgba(245, 197, 99, 0.28);
+    background: rgba(153, 27, 27, 0.14);
+}
+
+body.theme-stage-3d .lx-admin-link:hover {
+    background: rgba(185, 28, 28, 0.32);
+    border-color: rgba(251, 191, 36, 0.72);
+    color: #FEF3C7;
+}
+
+/* Warm Candlelight Snow Ground & Crimson-Gold 3D Hologram Floor Rings */
+body.theme-stage-3d .lx-snow-ground {
+    background: radial-gradient(ellipse at 50% 8%,
+        rgba(254, 215, 148, 0.28) 0%,
+        rgba(153, 27, 27, 0.22) 26%,
+        rgba(38, 22, 34, 0.65) 54%,
+        rgba(10, 7, 16, 0.96) 84%,
+        rgba(6, 4, 12, 1) 100%);
+    border-top: 1px solid rgba(245, 197, 99, 0.36);
+    box-shadow: 0 -24px 64px rgba(245, 197, 99, 0.16),
+                0 -8px 28px rgba(220, 38, 38, 0.14),
+                inset 0 12px 30px rgba(254, 240, 199, 0.16);
+}
+
+body.theme-stage-3d .lx-holo-ring-outer {
+    border: 2px dashed rgba(245, 197, 99, 0.52);
+    box-shadow: 0 0 36px rgba(245, 197, 99, 0.28), inset 0 0 32px rgba(220, 38, 38, 0.18);
+}
+
+body.theme-stage-3d .lx-holo-ring-mid {
+    border: 2px solid rgba(220, 38, 38, 0.56);
+    box-shadow: 0 0 30px rgba(220, 38, 38, 0.34), inset 0 0 26px rgba(245, 197, 99, 0.22);
+}
+
+body.theme-stage-3d .lx-holo-ring-inner {
+    border: 1.5px dotted rgba(253, 224, 71, 0.65);
+    background: radial-gradient(circle,
+        rgba(251, 191, 36, 0.28) 0%,
+        rgba(220, 38, 38, 0.16) 46%,
+        transparent 74%);
+}
+
+/* Warm Festive HUD Card + Holly Sprig + Peeking Mini Santa */
+body.theme-stage-3d .lx-hud-overlay-info {
+    position: relative;
+}
+
+@media (min-width: 1024px) {
+    body.theme-stage-3d .lx-hud-overlay-info {
+        position: absolute;
+        background: linear-gradient(150deg, rgba(46, 12, 19, 0.68), rgba(16, 8, 16, 0.48));
+        border: 1px solid rgba(245, 197, 99, 0.36);
+        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45),
+                    0 0 32px rgba(220, 38, 38, 0.16),
+                    inset 0 1px 0 rgba(254, 240, 199, 0.28);
+    }
+}
+
+.lx-hud-holly {
+    position: absolute;
+    top: -14px;
+    right: -12px;
+    width: 68px;
+    height: 48px;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+    display: none;
+}
+
+@media (min-width: 1024px) {
+    .lx-hud-holly {
+        display: block;
+    }
+}
+
+/* Cute Peeking Mini Santa Waving Above Left HUD (Desktop only) */
+.lx-peeking-santa {
+    display: none;
+    position: absolute;
+    top: -50px;
+    left: 24px;
+    width: 66px;
+    height: 54px;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+}
+
+@media (min-width: 1024px) {
+    .lx-peeking-santa {
+        display: block;
+    }
+}
+
+.lx-santa-hand {
+    transform-box: fill-box;
+    transform-origin: bottom center;
+    animation: lxSantaWave 2.2s ease-in-out infinite;
+}
+
+@keyframes lxSantaWave {
+    0%, 100% { transform: rotate(0deg); }
+    20% { transform: rotate(18deg); }
+    40% { transform: rotate(-10deg); }
+    60% { transform: rotate(16deg); }
+    80% { transform: rotate(0deg); }
+}
+
+/* Festive Crimson & Gold Countdown Pods */
+body.theme-stage-3d .lx-countdown-hud .lx-cd-pod {
+    background: linear-gradient(180deg, rgba(42, 10, 16, 0.88) 0%, rgba(18, 6, 12, 0.94) 100%);
+    border: 1px solid rgba(220, 38, 38, 0.52);
+    border-bottom: 3px solid #7F1D1D;
+    box-shadow: 0 4px 0 rgba(16, 4, 8, 0.95),
+                0 12px 24px rgba(0, 0, 0, 0.5),
+                0 0 18px rgba(220, 38, 38, 0.16),
+                inset 0 1px 0 rgba(254, 240, 199, 0.34);
+}
+
+body.theme-stage-3d .lx-countdown-hud .lx-cd-num {
+    color: #FEF08A;
+    text-shadow: 0 0 14px rgba(251, 191, 36, 0.72), 0 0 26px rgba(220, 38, 38, 0.35);
+}
+
+body.theme-stage-3d .lx-countdown-hud .lx-cd-unit {
+    color: rgba(253, 224, 164, 0.8);
+}
+
+body.theme-stage-3d .lx-cd-colon {
+    color: #F87171;
+    text-shadow: 0 0 10px rgba(239, 68, 68, 0.85), 0 0 18px rgba(251, 191, 36, 0.45);
+}
+
+/* Star Electronic Status Chip — Warm Crimson & Gold */
+body.theme-stage-3d .lx-star-pill-btn {
+    border-color: rgba(245, 197, 99, 0.55);
+    background: linear-gradient(135deg, rgba(64, 14, 22, 0.86), rgba(26, 9, 16, 0.78));
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42), 0 0 18px rgba(245, 197, 99, 0.24);
+}
+
+body.theme-stage-3d .lx-led-dot {
+    background: #FBBF24;
+    box-shadow: 0 0 8px #FBBF24, 0 0 14px rgba(251, 191, 36, 0.9);
+    animation: lxFestiveLedBlink 1.8s ease-in-out infinite;
+}
+
+@keyframes lxFestiveLedBlink {
+    0%, 100% {
+        background: #FBBF24;
+        box-shadow: 0 0 8px #FBBF24, 0 0 14px rgba(251, 191, 36, 0.9);
+    }
+    50% {
+        background: #EF4444;
+        box-shadow: 0 0 8px #EF4444, 0 0 14px rgba(239, 68, 68, 0.9);
+    }
+}
+
+/* ==========================================================================
+   Upper-Right Festive Decor: Moon + Flying Santa Sleigh + Swinging Gold Bells
+   ========================================================================== */
+.lx-santa-sky {
+    position: fixed;
+    top: 76px;
+    right: max(12vw, 155px);
+    width: min(380px, 33vw);
+    height: 170px;
+    pointer-events: none;
+    z-index: 2;
+    overflow: visible;
+}
+
+.lx-santa-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.lx-santa-flight {
+    animation: lxSantaGlide 18s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+@keyframes lxSantaGlide {
+    0% {
+        transform: translate(110px, 34px) rotate(-6deg) scale(0.88);
+        opacity: 0;
+    }
+    12% {
+        opacity: 1;
+    }
+    50% {
+        transform: translate(-18px, -8px) rotate(-3deg) scale(1);
+        opacity: 1;
+    }
+    86% {
+        opacity: 1;
+    }
+    100% {
+        transform: translate(-155px, -36px) rotate(-8deg) scale(0.9);
+        opacity: 0;
+    }
+}
+
+.lx-sleigh-sparkle {
+    animation: lxTwinkle 1.4s ease-in-out infinite alternate;
+}
+
+.lx-sleigh-sparkle:nth-child(2n) { animation-delay: 0.45s; }
+.lx-sleigh-sparkle:nth-child(3n) { animation-delay: 0.9s; }
+
+/* Swinging 3D Golden Christmas Bells with Velvet Red Bow (Upper-Right Balance) */
+.lx-festive-bells {
+    position: fixed;
+    top: 70px;
+    right: max(2vw, 20px);
+    width: 118px;
+    height: 128px;
+    pointer-events: none;
+    z-index: 4;
+    filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.48))
+            drop-shadow(0 0 18px rgba(245, 197, 99, 0.24));
+}
+
+.lx-bells-pendulum {
+    width: 100%;
+    height: 100%;
+    transform-origin: top center;
+    animation: lxBellSwing 4.6s ease-in-out infinite;
+}
+
+@keyframes lxBellSwing {
+    0%, 100% { transform: rotate(-4.8deg); }
+    50% { transform: rotate(4.8deg); }
+}
+
+/* Mobile Responsive Scaling for Santa Sleigh & Bells (Zero Clutter on 375px–430px) */
+@media (max-width: 1023px) {
+    .lx-santa-sky {
+        top: 68px;
+        right: 76px;
+        width: 195px;
+        height: 92px;
+        opacity: 0.72;
+    }
+
+    .lx-festive-bells {
+        top: 66px;
+        right: 10px;
+        width: 64px;
+        height: 70px;
+        opacity: 0.9;
+    }
+}
+
+@media (max-width: 575px) {
+    .lx-santa-sky {
+        top: 64px;
+        right: -4px;
+        width: 155px;
+        height: 74px;
+        opacity: 0.62;
+    }
+
+    .lx-festive-bells {
+        display: none;
+    }
+}
+
+/* Interactive Clickable Wish Glow (Clearly distinguishes real wishes from background fillers) */
+body.theme-stage-3d .wish-anchor .wish-visual {
+    filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.42));
+}
+
+body.theme-stage-3d .wish-anchor:hover .wish-visual,
+body.theme-stage-3d .wish-anchor:focus-visible .wish-visual {
+    transform: scale(1.09);
+    filter: drop-shadow(0 0 15px rgba(253, 224, 71, 0.96))
+            drop-shadow(0 0 7px rgba(239, 68, 68, 0.55));
+}
+
+body.theme-stage-3d .wish-anchor:hover .wish-visual-gift,
+body.theme-stage-3d .wish-anchor:focus-visible .wish-visual-gift {
+    transform: scale(1.09);
+    filter: drop-shadow(0 6px 18px rgba(251, 191, 36, 0.88))
+            drop-shadow(0 0 8px rgba(220, 38, 38, 0.55));
+}
+
+/* Richer Tactile 3D Crimson & Radiant Gold Buttons Beneath Tree */
+body.theme-stage-3d .lx-btn-3d-gold {
+    background: linear-gradient(180deg, #FEF08A 0%, #F5C563 48%, #C98A2B 100%);
+    box-shadow: 0 5px 0 #7C4F14,
+                0 16px 34px rgba(0, 0, 0, 0.52),
+                0 0 28px rgba(251, 191, 36, 0.36),
+                inset 0 1.5px 0 rgba(255, 254, 240, 0.86);
+}
+
+body.theme-stage-3d .lx-btn-3d-private {
+    background: linear-gradient(180deg, #DC2626 0%, #B91C1C 52%, #7F1D1D 100%);
+    border: 1.5px solid rgba(253, 224, 71, 0.65);
+    box-shadow: 0 5px 0 #450A0A,
+                0 16px 34px rgba(0, 0, 0, 0.54),
+                0 0 28px rgba(220, 38, 38, 0.42),
+                inset 0 1.5px 0 rgba(254, 226, 226, 0.42);
+}
+
+body.theme-stage-3d .lx-btn-3d-private:hover,
+body.theme-stage-3d .lx-btn-3d-private:focus-visible {
+    background: linear-gradient(180deg, #EF4444 0%, #DC2626 52%, #991B1B 100%);
+    border-color: #FEF08A;
+    box-shadow: 0 7px 0 #450A0A,
+                0 20px 40px rgba(0, 0, 0, 0.6),
+                0 0 34px rgba(239, 68, 68, 0.5),
+                inset 0 1.5px 0 rgba(255, 241, 242, 0.55);
+}
+
+/* Warm Festive Modal Accents on Index Stage */
+body.theme-stage-3d .lx-modal .modal-content {
+    background: rgba(24, 9, 16, 0.96);
+    border: 1px solid rgba(245, 197, 99, 0.36);
+    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.72),
+                0 0 34px rgba(220, 38, 38, 0.16),
+                inset 0 1px 0 rgba(254, 240, 199, 0.22);
+}
+
+body.theme-stage-3d .lx-input:focus,
+body.theme-stage-3d .lx-textarea:focus {
+    background: rgba(245, 197, 99, 0.07);
+    border-color: rgba(245, 197, 99, 0.78);
+    box-shadow: 0 0 0 3px rgba(245, 197, 99, 0.2), 0 0 14px rgba(220, 38, 38, 0.18);
+}
+
 /* Status Notice Floating Toast-Like Banner in Full-Viewport Mode */
 .lx-stage-notice {
     position: fixed;
@@ -3117,5 +3528,6 @@ body.theme-stage-3d {
     z-index: 1025;
     width: min(92vw, 560px);
 }
+
 
 

@@ -58,14 +58,14 @@
     // 8 Perspective Isometric 3D Gift Box slots arranged in a wide crescent around the snow base (640x580)
     // Back-to-front ordering ensures natural painter's depth without occlusion
     const PANORAMIC_GIFT_SLOTS = [
-        { x: 108, y: 478, scale: 0.86 },
-        { x: 532, y: 478, scale: 0.86 },
-        { x: 176, y: 496, scale: 0.96 },
-        { x: 464, y: 496, scale: 0.96 },
-        { x: 126, y: 526, scale: 1.06 },
-        { x: 514, y: 526, scale: 1.06 },
-        { x: 236, y: 534, scale: 1.12 },
-        { x: 404, y: 534, scale: 1.12 }
+        { x: 104, y: 478, scale: 0.94 },
+        { x: 536, y: 478, scale: 0.94 },
+        { x: 174, y: 496, scale: 1.04 },
+        { x: 466, y: 496, scale: 1.04 },
+        { x: 122, y: 526, scale: 1.14 },
+        { x: 518, y: 526, scale: 1.14 },
+        { x: 234, y: 534, scale: 1.22 },
+        { x: 406, y: 534, scale: 1.22 }
     ];
 
     document.addEventListener('DOMContentLoaded', function () {
@@ -160,6 +160,7 @@
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
 
+        const isWarmStage = document.body.classList.contains('theme-stage-3d');
         let width = window.innerWidth;
         let height = window.innerHeight;
         let starDustBg = [];
@@ -326,7 +327,9 @@
                 if (b.x < -b.r * 2) b.x = width + b.r * 2;
 
                 const grad = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
-                const rgb = b.warm ? '245, 223, 170' : '186, 230, 253';
+                const rgb = isWarmStage
+                    ? (b.warm ? '251, 191, 36' : '248, 113, 113')
+                    : (b.warm ? '245, 223, 170' : '186, 230, 253');
                 grad.addColorStop(0, 'rgba(' + rgb + ', ' + b.alpha.toFixed(3) + ')');
                 grad.addColorStop(0.6, 'rgba(' + rgb + ', ' + (b.alpha * 0.45).toFixed(3) + ')');
                 grad.addColorStop(1, 'rgba(' + rgb + ', 0)');
@@ -350,14 +353,20 @@
 
                 ctx.beginPath();
                 ctx.lineWidth = 1.25;
-                ctx.strokeStyle = ring.cyan
-                    ? 'rgba(56, 189, 248, ' + Math.max(0, ring.alpha).toFixed(3) + ')'
-                    : 'rgba(245, 197, 99, ' + Math.max(0, ring.alpha).toFixed(3) + ')';
+                if (isWarmStage) {
+                    ctx.strokeStyle = ring.cyan
+                        ? 'rgba(251, 191, 36, ' + Math.max(0, ring.alpha).toFixed(3) + ')'
+                        : 'rgba(248, 113, 113, ' + Math.max(0, ring.alpha).toFixed(3) + ')';
+                } else {
+                    ctx.strokeStyle = ring.cyan
+                        ? 'rgba(56, 189, 248, ' + Math.max(0, ring.alpha).toFixed(3) + ')'
+                        : 'rgba(245, 197, 99, ' + Math.max(0, ring.alpha).toFixed(3) + ')';
+                }
                 ctx.arc(ring.x, ring.y, ring.r, 0, Math.PI * 2);
                 ctx.stroke();
             }
 
-            // Gold & ice-cyan digital sparks
+            // Festive glowing sparks falling softly
             for (let i = tapDust.length - 1; i >= 0; i--) {
                 const d = tapDust[i];
                 d.x += d.vx;
@@ -372,9 +381,15 @@
                 }
 
                 ctx.beginPath();
-                ctx.fillStyle = d.cyan
-                    ? 'rgba(56, 189, 248, ' + Math.max(0, d.alpha).toFixed(3) + ')'
-                    : 'rgba(245, 197, 99, ' + Math.max(0, d.alpha).toFixed(3) + ')';
+                if (isWarmStage) {
+                    ctx.fillStyle = d.cyan
+                        ? 'rgba(248, 113, 113, ' + Math.max(0, d.alpha).toFixed(3) + ')'
+                        : 'rgba(253, 224, 71, ' + Math.max(0, d.alpha).toFixed(3) + ')';
+                } else {
+                    ctx.fillStyle = d.cyan
+                        ? 'rgba(56, 189, 248, ' + Math.max(0, d.alpha).toFixed(3) + ')'
+                        : 'rgba(245, 197, 99, ' + Math.max(0, d.alpha).toFixed(3) + ')';
+                }
                 ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
                 ctx.fill();
             }
@@ -928,7 +943,7 @@
     }
 
     // 2-layer canopy ornament: Outer fixed .wish-anchor + transparent hitbox + Inner .wish-visual
-    function buildCanopyOrnament(slot, wish, defs, idx) {
+    function buildCanopyOrnament(slot, wish, defs, idx, isPanoramic) {
         const anchor = svgEl('g', {
             'class': 'wish-anchor',
             transform: 'translate(' + slot.cx + ', ' + slot.cy + ')',
@@ -942,20 +957,35 @@
         anchor.dataset.wishType = wish.itemType;
         anchor.dataset.wishStar = 'false';
 
+        // Generous stationary transparent hitbox
         anchor.appendChild(svgEl('rect', {
             'class': 'wish-anchor-hitbox',
-            x: -22, y: -(15 + slot.stringLen), width: 44, height: 36 + slot.stringLen,
+            x: -25, y: -(18 + slot.stringLen), width: 50, height: 44 + slot.stringLen,
             fill: 'transparent'
         }));
+
+        // Static size boost wrapper for real wishes on panoramic tree (never on .wish-visual!)
+        const itemScale = isPanoramic ? 1.18 : 1.0;
+        const scaler = svgEl('g', { transform: 'scale(' + itemScale + ')' });
 
         const visual = svgEl('g', { 'class': 'wish-visual' });
         const sway = svgEl('g', { 'class': 'lx-sway-inner' });
         sway.style.setProperty('--sway-dur', (4.2 + (idx % 4) * 0.65).toFixed(2) + 's');
         sway.style.setProperty('--sway-del', (-0.65 * idx).toFixed(2) + 's');
 
+        // Subtle interactive halo ring behind real clickable wish items on panoramic tree
+        if (isPanoramic) {
+            sway.appendChild(svgEl('circle', {
+                cx: 0, cy: 0, r: 16.5,
+                fill: 'rgba(251, 191, 36, 0.14)',
+                stroke: 'rgba(253, 224, 71, 0.24)',
+                'stroke-width': 0.7
+            }));
+        }
+
         sway.appendChild(svgEl('line', {
             x1: 0, y1: -(12.5 + slot.stringLen), x2: 0, y2: -12.5,
-            stroke: 'rgba(245, 223, 170, 0.78)', 'stroke-width': 1
+            stroke: 'rgba(253, 224, 164, 0.85)', 'stroke-width': 1.1
         }));
 
         if (wish.itemType === 'bell') {
@@ -969,7 +999,8 @@
         }
 
         visual.appendChild(sway);
-        anchor.appendChild(visual);
+        scaler.appendChild(visual);
+        anchor.appendChild(scaler);
         return anchor;
     }
 
@@ -1239,7 +1270,7 @@
             const slots = isPanoramicTree ? PANORAMIC_CANOPY_SLOTS : COMPACT_CANOPY_SLOTS;
             const canopyLimit = Math.min(canopyWishes.length, slots.length);
             for (let i = 0; i < canopyLimit; i++) {
-                ornamentLayer.appendChild(buildCanopyOrnament(slots[i], canopyWishes[i], ornamentDefs, i));
+                ornamentLayer.appendChild(buildCanopyOrnament(slots[i], canopyWishes[i], ornamentDefs, i, isPanoramicTree));
             }
 
             if (giftsLayer) {
