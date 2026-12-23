@@ -23,6 +23,7 @@
 
     <!-- Digital Winter 3D Design System -->
     <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/christmas.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/midnight-show.css?v=2">
 </head>
 <body class="theme-nordic theme-stage-3d">
 
@@ -921,5 +922,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="${pageContext.request.contextPath}/assets/js/christmas.js"></script>
+<script src="${pageContext.request.contextPath}/assets/js/midnight-show.js?v=2" defer></script>
 </body>
 </html>

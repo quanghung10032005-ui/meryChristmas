@@ -15,7 +15,7 @@ public final class DBConnection {
 
     private static final String DEFAULT_URL = "jdbc:mysql://localhost:3306/christmas_db";
     private static final String DEFAULT_USER = "root";
-    private static final String DEFAULT_PASSWORD = "Quanghung1003@";
+    private static final String DEFAULT_PASSWORD = "";
 
     static {
         try {

@@ -1,0 +1,378 @@
+/* ==========================================================================
+   Midnight Christmas Show 2026 (2-Minute Automatic Celebration)
+   Transparent overlay — never obscures the 3D tree or blocks page controls
+   ========================================================================== */
+
+.ms-root {
+    position: fixed;
+    inset: 0;
+    z-index: 1040;
+    pointer-events: none;
+    overflow: hidden;
+    font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    opacity: 1;
+    transition: opacity 0.8s ease;
+}
+
+.ms-root.ms-fading-out {
+    opacity: 0;
+}
+
+/* ---------- Soft Arctic Aurora (Upper Sky Only, Low Opacity) ---------- */
+.ms-aurora {
+    position: absolute;
+    top: -8%;
+    left: -10%;
+    width: 120%;
+    height: 46vh;
+    min-height: 220px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1.6s ease;
+    overflow: hidden;
+}
+
+.ms-aurora.is-visible {
+    opacity: 1;
+}
+
+.ms-aurora-wave {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    filter: blur(56px);
+    mix-blend-mode: screen;
+}
+
+.ms-aurora-wave-1 {
+    background: linear-gradient(95deg,
+        rgba(45, 212, 191, 0) 0%,
+        rgba(45, 212, 191, 0.24) 24%,
+        rgba(168, 85, 247, 0.22) 54%,
+        rgba(245, 197, 99, 0.22) 80%,
+        rgba(45, 212, 191, 0) 100%);
+    animation: msAuroraFloatA 12s ease-in-out infinite alternate;
+}
+
+.ms-aurora-wave-2 {
+    top: 14%;
+    background: linear-gradient(85deg,
+        rgba(245, 197, 99, 0) 0%,
+        rgba(168, 85, 247, 0.18) 28%,
+        rgba(52, 211, 153, 0.22) 60%,
+        rgba(251, 191, 36, 0.18) 84%,
+        rgba(245, 197, 99, 0) 100%);
+    animation: msAuroraFloatB 16s ease-in-out infinite alternate;
+}
+
+@keyframes msAuroraFloatA {
+    0% { transform: translateX(-4%) translateY(0) rotate(-3deg) scaleY(0.95); }
+    100% { transform: translateX(4%) translateY(14px) rotate(2deg) scaleY(1.08); }
+}
+
+@keyframes msAuroraFloatB {
+    0% { transform: translateX(4%) translateY(8px) rotate(3deg) scaleY(1.04); }
+    100% { transform: translateX(-4%) translateY(-6px) rotate(-2deg) scaleY(0.94); }
+}
+
+/* ---------- Transparent Fireworks & Stardust Canvas ---------- */
+.ms-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    display: block;
+}
+
+/* ---------- Final 5-Second Countdown Overlay ---------- */
+.ms-countdown {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.ms-countdown.is-visible {
+    opacity: 1;
+}
+
+.ms-countdown-num {
+    font-family: 'Orbitron', 'Playfair Display', serif;
+    font-size: clamp(5.5rem, 22vw, 11rem);
+    font-weight: 700;
+    line-height: 1;
+    background: linear-gradient(180deg, #FFFBEB 0%, #FDE047 45%, #D97706 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 28px rgba(251, 191, 36, 0.85))
+            drop-shadow(0 0 60px rgba(245, 158, 11, 0.45));
+    animation: msCountPop 0.92s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ms-countdown-sub {
+    margin-top: 14px;
+    padding: 8px 22px;
+    border-radius: 999px;
+    background: rgba(12, 8, 22, 0.62);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #FEF3C7;
+    font-size: clamp(0.92rem, 3.2vw, 1.25rem);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-shadow: 0 0 12px rgba(251, 191, 36, 0.55);
+}
+
+@keyframes msCountPop {
+    0% { transform: scale(0.45); opacity: 0; }
+    35% { transform: scale(1.12); opacity: 1; }
+    70% { transform: scale(0.98); opacity: 1; }
+    100% { transform: scale(1); opacity: 0.96; }
+}
+
+/* ---------- Top Celebration Banner ---------- */
+.ms-banner {
+    position: absolute;
+    top: 74px;
+    left: 50%;
+    transform: translate(-50%, -18px);
+    width: min(92vw, 560px);
+    padding: 12px 46px 12px 20px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(46, 12, 22, 0.84), rgba(14, 12, 28, 0.82));
+    border: 1px solid rgba(251, 191, 36, 0.56);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48),
+                0 0 26px rgba(251, 191, 36, 0.25);
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ms-banner.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.ms-banner-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(1.08rem, 3.5vw, 1.4rem);
+    font-weight: 700;
+    color: #FEF08A;
+    text-shadow: 0 0 14px rgba(251, 191, 36, 0.65);
+    line-height: 1.25;
+}
+
+.ms-banner-sub {
+    margin-top: 2px;
+    font-size: clamp(0.74rem, 2.5vw, 0.84rem);
+    color: rgba(254, 243, 199, 0.9);
+    line-height: 1.4;
+}
+
+.ms-banner-close {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    transform: translateY(-50%);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    background: rgba(255, 255, 255, 0.08);
+    color: #FEF3C7;
+    font-size: 1.15rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: background-color 0.2s ease, transform 0.2s ease, color 0.2s ease;
+}
+
+.ms-banner-close:hover,
+.ms-banner-close:focus-visible {
+    background: rgba(220, 38, 38, 0.55);
+    color: #FFFFFF;
+    transform: translateY(-50%) scale(1.08);
+    outline: none;
+}
+
+@media (max-width: 575px) {
+    .ms-banner {
+        top: 68px;
+        border-radius: 20px;
+        padding: 10px 40px 10px 14px;
+    }
+}
+
+/* ---------- Flying Santa Claus & 2 Reindeer Layer ---------- */
+.ms-santa-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.ms-santa-actor {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: clamp(136px, 20vw, 224px);
+    height: auto;
+    pointer-events: none;
+    will-change: transform;
+    filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45))
+            drop-shadow(0 0 14px rgba(251, 191, 36, 0.36));
+    opacity: 0;
+    transition: opacity 0.8s ease;
+}
+
+.ms-santa-actor.is-visible {
+    opacity: 1;
+}
+
+.ms-santa-actor svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+/* ---------- Falling Parachute Gift Boxes (Clickable!) ---------- */
+.ms-gifts-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.ms-gift-drop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: clamp(54px, 11vw, 72px);
+    height: auto;
+    padding: 4px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    pointer-events: auto;
+    will-change: transform;
+    filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.42))
+            drop-shadow(0 0 10px rgba(251, 191, 36, 0.32));
+    transition: filter 0.2s ease, opacity 0.35s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.ms-gift-drop:hover,
+.ms-gift-drop:focus-visible {
+    filter: drop-shadow(0 0 16px rgba(253, 224, 71, 0.95))
+            drop-shadow(0 0 8px rgba(239, 68, 68, 0.6));
+    outline: none;
+}
+
+.ms-gift-drop.ms-gift-popped {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.ms-gift-drop svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+/* ---------- Compact Gift Wish Popup ---------- */
+.ms-wish-popup {
+    position: absolute;
+    left: 50%;
+    bottom: 24px;
+    transform: translate(-50%, 16px) scale(0.95);
+    z-index: 1046;
+    width: min(90vw, 390px);
+    padding: 18px 20px 16px;
+    border-radius: 20px;
+    background: linear-gradient(150deg, rgba(36, 10, 20, 0.95), rgba(14, 12, 26, 0.95));
+    border: 1.5px solid rgba(251, 191, 36, 0.62);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65),
+                0 0 30px rgba(251, 191, 36, 0.24);
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ms-wish-popup.is-open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, 0) scale(1);
+}
+
+@media (min-width: 640px) {
+    .ms-wish-popup {
+        bottom: auto;
+        top: 50%;
+        transform: translate(-50%, -46%) scale(0.94);
+    }
+
+    .ms-wish-popup.is-open {
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+.ms-wish-popup-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #FDE047 0%, #D97706 100%);
+    color: #1F1205;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+.ms-wish-popup-text {
+    margin: 0 0 14px;
+    font-size: 0.96rem;
+    line-height: 1.7;
+    color: #FFFBEB;
+    font-weight: 400;
+}
+
+.ms-wish-popup-btn {
+    padding: 7px 20px;
+    border-radius: 999px;
+    border: 1px solid rgba(251, 191, 36, 0.55);
+    background: rgba(255, 255, 255, 0.08);
+    color: #FEF08A;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.18s ease;
+}
+
+.ms-wish-popup-btn:hover,
+.ms-wish-popup-btn:focus-visible {
+    background: rgba(251, 191, 36, 0.22);
+    transform: translateY(-1px);
+    outline: none;
+}
